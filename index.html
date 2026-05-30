@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇵🇰 Pakistan AI Voyager</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Plus Jakarta Sans',sans-serif;
+background:#071a14;
+min-height:100vh;
+overflow-x:hidden;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070&auto=format') center/cover no-repeat;
+opacity:.18;
+z-index:-1;
+}
+
+#home{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:16px;
+}
+
+.glass-panel{
+background:rgba(10,20,16,.95);
+backdrop-filter:blur(18px);
+border-radius:56px;
+padding:28px 24px;
+width:560px;
+max-width:100%;
+border:1px solid rgba(255,200,120,.6);
+box-shadow:0 35px 55px rgba(0,0,0,.5);
+}
+
+.hero-icon{
+text-align:center;
+font-size:3rem;
+margin-bottom:5px;
+}
+
+.glass-panel h2{
+font-size:1.9rem;
+font-weight:800;
+background:linear-gradient(145deg,#FFE5B4,#FFC479);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+text-align:center;
+}
+
+.sub{
+text-align:center;
+color:#e9dcb0;
+font-size:.75rem;
+margin-bottom:22px;
+border-bottom:1px solid #997f4e;
+padding-bottom:10px;
+}
+
+.input-block{
+margin-bottom:18px;
+}
+
+.input-block label{
+display:flex;
+align-items:center;
+gap:8px;
+font-weight:600;
+color:#ffefcf;
+font-size:.85rem;
+margin-bottom:8px;
+}
+
+select,
+button{
+width:100%;
+padding:14px 18px;
+border-radius:60px;
+font-size:1rem;
+font-weight:600;
+background:#17261f;
+border:1px solid #cba857;
+color:white;
+outline:none;
+font-family:inherit;
+cursor:pointer;
+}
+
+select{
+background:#0f1c16;
+color:#fff3e0;
+}
+
+.vehicle-row{
+display:flex;
+gap:12px;
+margin:20px 0 16px;
+flex-wrap:wrap;
+}
+
+.vehicle-item{
+flex:1;
+background:#1e2f26;
+color:#ffe2b5;
+border-radius:60px;
+padding:10px 6px;
+text-align:center;
+font-weight:700;
+font-size:.8rem;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:6px;
+border:1px solid #dba755;
+transition:.2s;
+cursor:pointer;
+}
+
+.vehicle-item.active{
+background:#e67e22;
+color:#0e1f16;
+transform:scale(1.03);
+}
+
+.vehicle-item i{
+font-size:1.4rem;
+}
+
+.btn-primary{
+background:linear-gradient(100deg,#E67E22,#B95B0F);
+border:none;
+font-weight:800;
+margin-top:8px;
+}
+
+.info-card{
+background:#0d1913cc;
+border-radius:32px;
+padding:16px;
+margin:20px 0;
+border-left:5px solid #f3a23b;
+line-height:1.7;
+}
+
+.original-route{
+border-left:3px solid #ffaa44;
+padding-left:10px;
+margin-bottom:16px;
+}
+
+.alternate-route{
+border-left:3px solid #44ffaa;
+padding-left:10px;
+}
+
+#openMapBtn{
+display:none;
+background:#C45F1A;
+}
+
+#mapPage{
+display:none;
+height:100vh;
+width:100%;
+position:relative;
+}
+
+#map{
+height:100%;
+width:100%;
+}
+
+.voice-sidebar{
+position:absolute;
+left:14px;
+top:14px;
+background:rgba(0,0,0,.85);
+backdrop-filter:blur(20px);
+border-radius:32px;
+padding:14px 18px;
+width:280px;
+z-index:1000;
+color:#FFEEDD;
+border:1px solid #ebae62;
+}
+
+.live-voice{
+position:absolute;
+bottom:20px;
+left:20px;
+right:20px;
+background:#030b07cc;
+backdrop-filter:blur(24px);
+border-radius:60px;
+padding:12px 20px;
+font-weight:600;
+text-align:center;
+z-index:1000;
+font-size:.85rem;
+border-left:6px solid #ffaa44;
+}
+
+button:active{
+transform:scale(.97);
+}
+
+@media(max-width:600px){
+
+.glass-panel{
+padding:20px 16px;
+}
+
+.glass-panel h2{
+font-size:1.5rem;
+}
+
+.vehicle-item{
+font-size:.7rem;
+}
+
+.voice-sidebar{
+width:85%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="home">
+
+<div class="glass-panel">
+
+<div class="hero-icon">🏔️🚙🗣️</div>
+
+<h2>PAKISTAN AI VOYAGER</h2>
+
+<div class="sub">
+FIRST SHOW SHORTEST ROUTE · THEN TRAFFIC ALERT · THEN ALTERNATE
+</div>
+
+<div class="input-block">
+<label><i class="fas fa-flag-checkered"></i> FROM CITY</label>
+<select id="startCity"></select>
+</div>
+
+<div class="input-block">
+<label><i class="fas fa-map-marker-alt"></i> TO CITY</label>
+<select id="endCity"></select>
+</div>
+
+<div class="vehicle-row">
+
+<div class="vehicle-item active" data-rate="0.5">
+<i class="fas fa-car-side"></i>
+<span>CAR</span>
+</div>
+
+<div class="vehicle-item" data-rate="0.3">
+<i class="fas fa-bus"></i>
+<span>BUS</span>
+</div>
+
+<div class="vehicle-item" data-rate="0.2">
+<i class="fas fa-motorcycle"></i>
+<span>BIKE</span>
+</div>
+
+</div>
+
+<button id="findBtn" class="btn-primary">
+<i class="fas fa-brain"></i>
+AI FIND ROUTE
+</button>
+
+<div class="info-card" id="resultArea">
+✨ Choose cities — AI will show shortest route and traffic alerts
+</div>
+
+<button id="openMapBtn">
+<i class="fas fa-map"></i>
+OPEN MAP 
+</button>
+
+</div>
+
+</div>
+
+<div id="mapPage">
+
+<div class="voice-sidebar">
+
+<h3>
+<i class="fas fa-route"></i>
+AI TRAIL
+</h3>
+
+<div id="mapInfo">
+⛰️ waiting for route
+</div>
+
+<button onclick="goBack()"
+style="background:#4f3520;margin-top:14px;">
+← BACK
+</button>
+
+</div>
+
+<div id="map"></div>
+
+<div class="live-voice" id="voiceCaption">
+🎤 AI ready
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const citiesDb = {
+
+Karachi:{lat:24.8607,lon:67.0011},
+Lahore:{lat:31.5497,lon:74.3436},
+Islamabad:{lat:33.6844,lon:73.0479},
+Peshawar:{lat:34.0151,lon:71.5249},
+Quetta:{lat:30.1798,lon:66.975},
+Multan:{lat:30.1575,lon:71.5249},
+Faisalabad:{lat:31.4504,lon:73.135},
+Hyderabad:{lat:25.396,lon:68.3578},
+Sukkur:{lat:27.7052,lon:68.8574},
+Rawalpindi:{lat:33.5651,lon:73.0169},
+Abbottabad:{lat:34.1688,lon:73.2215},
+Swat:{lat:35.222,lon:72.4258},
+Gujranwala:{lat:32.1612,lon:74.1883},
+Sialkot:{lat:32.4945,lon:74.5229},
+Bahawalpur:{lat:29.3959,lon:71.6836}
+
+};
+
+const roadGraph = {
+
+Karachi:{
+Hyderabad:{distance:164,traffic:"medium"},
+Lahore:{distance:1240,traffic:"high"}
+},
+
+Hyderabad:{
+Karachi:{distance:164,traffic:"medium"},
+Multan:{distance:840,traffic:"low"},
+Sukkur:{distance:350,traffic:"high"}
+},
+
+Lahore:{
+Islamabad:{distance:380,traffic:"medium"},
+Faisalabad:{distance:180,traffic:"low"},
+Multan:{distance:360,traffic:"high"},
+Gujranwala:{distance:70,traffic:"low"},
+Sialkot:{distance:110,traffic:"medium"},
+Karachi:{distance:1240,traffic:"high"}
+},
+
+Islamabad:{
+Lahore:{distance:380,traffic:"medium"},
+Peshawar:{distance:160,traffic:"low"},
+Rawalpindi:{distance:15,traffic:"low"},
+Abbottabad:{distance:100,traffic:"medium"}
+},
+
+Peshawar:{
+Islamabad:{distance:160,traffic:"low"},
+Quetta:{distance:950,traffic:"high"}
+},
+
+Quetta:{
+Multan:{distance:680,traffic:"medium"},
+Peshawar:{distance:950,traffic:"high"}
+},
+
+Multan:{
+Hyderabad:{distance:840,traffic:"low"},
+Lahore:{distance:360,traffic:"high"},
+Quetta:{distance:680,traffic:"medium"},
+Bahawalpur:{distance:180,traffic:"low"}
+},
+
+Faisalabad:{
+Lahore:{distance:180,traffic:"low"},
+Gujranwala:{distance:60,traffic:"low"}
+},
+
+Gujranwala:{
+Faisalabad:{distance:60,traffic:"low"},
+Lahore:{distance:70,traffic:"low"},
+Sialkot:{distance:50,traffic:"low"}
+},
+
+Sialkot:{
+Lahore:{distance:110,traffic:"medium"},
+Gujranwala:{distance:50,traffic:"low"}
+},
+
+Rawalpindi:{
+Islamabad:{distance:15,traffic:"low"},
+Abbottabad:{distance:140,traffic:"medium"}
+},
+
+Abbottabad:{
+Islamabad:{distance:100,traffic:"medium"},
+Rawalpindi:{distance:140,traffic:"medium"},
+Swat:{distance:150,traffic:"low"}
+},
+
+Swat:{
+Abbottabad:{distance:150,traffic:"low"}
+},
+
+Bahawalpur:{
+Multan:{distance:180,traffic:"low"},
+Sukkur:{distance:250,traffic:"medium"}
+},
+
+Sukkur:{
+Hyderabad:{distance:350,traffic:"high"},
+Bahawalpur:{distance:250,traffic:"medium"}
+}
+
+};
+
+let currentRate = .5;
+
+let activePath = [];
+
+let originalPathForDisplay = [];
+
+let alternatePathForDisplay = [];
+
+let map;
+let carMarker;
+let moveInterval;
+
+const tts = speechSynthesis;
+
+function speak(text){
+
+tts.cancel();
+
+const utter =
+new SpeechSynthesisUtterance(text);
+
+utter.lang="en-US";
+
+utter.rate=.92;
+
+tts.speak(utter);
+
+document.getElementById("voiceCaption")
+.innerHTML="🔊 " + text;
+
+}
+
+function trafficEmoji(level){
+
+if(level==="low") return "🟢 Light";
+
+if(level==="medium") return "🟠 Moderate";
+
+return "🔴 Heavy";
+
+}
+
+function dijkstraPath(start,end,blockedEdge=null){
+
+const blocked = new Set();
+
+if(blockedEdge){
+
+blocked.add(blockedEdge);
+
+blocked.add(
+blockedEdge.split('->').reverse().join('->')
+);
+
+}
+
+const dist = {};
+const prev = {};
+const visited = new Set();
+
+const nodes = Object.keys(roadGraph);
+
+for(let n of nodes){
+dist[n]=Infinity;
+}
+
+dist[start]=0;
+
+while(true){
+
+let cur=null;
+let best=Infinity;
+
+for(let n of nodes){
+
+if(!visited.has(n) && dist[n]<best){
+
+best=dist[n];
+cur=n;
+
+}
+
+}
+
+if(!cur || cur===end) break;
+
+visited.add(cur);
+
+for(let nb in roadGraph[cur]){
+
+let edge=`${cur}->${nb}`;
+
+if(blocked.has(edge)) continue;
+
+let road=roadGraph[cur][nb];
+
+let trafficMultiplier=1;
+
+if(road.traffic==="medium")
+trafficMultiplier=1.4;
+
+if(road.traffic==="high")
+trafficMultiplier=2;
+
+let cost=
+road.distance *
+trafficMultiplier *
+currentRate;
+
+let nd = dist[cur] + cost;
+
+if(nd < dist[nb]){
+
+dist[nb]=nd;
+prev[nb]=cur;
+
+}
+
+}
+
+}
+
+if(dist[end]===Infinity){
+
+return {
+route:[],
+distance:Infinity
+};
+
+}
+
+let route=[];
+let node=end;
+
+while(node){
+
+route.unshift(node);
+
+node=prev[node];
+
+}
+
+return {
+route,
+distance:dist[end]
+};
+
+}
+
+function getRealDistance(route){
+
+let total=0;
+
+for(let i=0;i<route.length-1;i++){
+
+let u=route[i];
+let v=route[i+1];
+
+total += roadGraph[u][v].distance;
+
+}
+
+return total;
+
+}
+
+function estimate(km,vehicle){
+
+let speed=80;
+let fuel=12;
+let fuelPrice=285;
+
+if(vehicle==="Bus"){
+
+speed=65;
+fuel=5;
+fuelPrice=275;
+
+}
+
+if(vehicle==="Bike"){
+
+speed=55;
+fuel=35;
+fuelPrice=260;
+
+}
+
+let hours = km/speed;
+
+let fuelNeed = km/fuel;
+
+return {
+
+time:
+`${Math.floor(hours)}h ${Math.round((hours%1)*60)}m`,
+
+cost:
+`₨ ${Math.round(fuelNeed*fuelPrice).toLocaleString()}`
+
+};
+
+}
+
+function computeRoute(start,end){
+
+const original =
+dijkstraPath(start,end);
+
+if(!original.route.length) return null;
+
+const originalKm =
+getRealDistance(original.route);
+
+const vehicle =
+currentRate===0.5
+?"Car"
+:(currentRate===0.3?"Bus":"Bike");
+
+const originalEst =
+estimate(originalKm,vehicle);
+
+let trafficFound=false;
+
+let alternateRoute=null;
+
+let jamFrom="";
+let jamTo="";
+let trafficLevel="";
+
+for(let i=0;i<original.route.length-1;i++){
+
+let u=original.route[i];
+let v=original.route[i+1];
+
+if(roadGraph[u][v].traffic==="high"){
+
+jamFrom=u;
+jamTo=v;
+
+trafficLevel=
+roadGraph[u][v].traffic;
+
+const alt =
+dijkstraPath(
+start,
+end,
+`${u}->${v}`
+);
+
+if(
+alt.route.length &&
+alt.route.join() !== original.route.join()
+){
+
+alternateRoute=alt;
+trafficFound=true;
+break;
+
+}
+
+}
+
+}
+
+let html=`
+
+<div class="original-route">
+
+<strong>
+📌 ORIGINAL SHORTEST ROUTE
+</strong><br>
+
+🛣️ ${original.route.join(" → ")}<br>
+
+📏 ${originalKm} km |
+⏱️ ${originalEst.time} |
+💰 ${originalEst.cost}
+
+</div>
+
+`;
+
+if(trafficFound && alternateRoute){
+
+const altKm =
+getRealDistance(alternateRoute.route);
+
+const altEst =
+estimate(altKm,vehicle);
+
+html += `
+
+<div class="alternate-route">
+
+<strong>
+${trafficEmoji(trafficLevel)}
+Traffic on ${jamFrom} → ${jamTo}
+</strong><br><br>
+
+<strong>
+🔄 ALTERNATE ROUTE
+</strong><br>
+
+🛣️ ${alternateRoute.route.join(" → ")}<br>
+
+📏 ${altKm} km |
+⏱️ ${altEst.time} |
+💰 ${altEst.cost}
+
+</div>
+
+`;
+
+activePath=alternateRoute.route;
+
+alternatePathForDisplay=
+alternateRoute.route;
+
+speak(
+`Heavy traffic detected on
+${jamFrom} to ${jamTo}.
+Using alternate route.`
+);
+
+}else{
+
+html += `
+
+<div class="alternate-route">
+
+✅ No major traffic found.<br>
+
+Using original shortest route.
+
+</div>
+
+`;
+
+activePath=original.route;
+
+alternatePathForDisplay=[];
+
+speak(
+`No major traffic detected.
+Using shortest route.`
+);
+
+}
+
+originalPathForDisplay=
+original.route;
+
+document.getElementById("resultArea")
+.innerHTML=html;
+
+return {
+route:activePath
+};
+
+}
+
+function launchMap(){
+
+document.getElementById("home")
+.style.display="none";
+
+document.getElementById("mapPage")
+.style.display="block";
+
+if(map){
+map.remove();
+}
+
+if(moveInterval){
+clearInterval(moveInterval);
+}
+
+map = L.map("map")
+.setView([33.5,72.5],6);
+
+L.tileLayer(
+'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+).addTo(map);
+
+if(originalPathForDisplay.length){
+
+const originalLatLng =
+originalPathForDisplay.map(city=>[
+citiesDb[city].lat,
+citiesDb[city].lon
+]);
+
+L.polyline(originalLatLng,{
+color:"#ff9933",
+weight:5,
+dashArray:"10,10"
+}).addTo(map);
+
+map.fitBounds(originalLatLng);
+
+}
+
+if(alternatePathForDisplay.length){
+
+const altLatLng =
+alternatePathForDisplay.map(city=>[
+citiesDb[city].lat,
+citiesDb[city].lon
+]);
+
+L.polyline(altLatLng,{
+color:"#00ff99",
+weight:7
+}).addTo(map);
+
+}
+
+const fullPoints =
+activePath.map(city=>[
+citiesDb[city].lat,
+citiesDb[city].lon
+]);
+
+const smoothPoints=[];
+
+for(let i=0;i<fullPoints.length-1;i++){
+
+let start=fullPoints[i];
+let end=fullPoints[i+1];
+
+for(let j=0;j<=40;j++){
+
+let lat=
+start[0]+
+(end[0]-start[0])*(j/40);
+
+let lng=
+start[1]+
+(end[1]-start[1])*(j/40);
+
+smoothPoints.push([lat,lng]);
+
+}
+
+}
+
+const carIcon=L.icon({
+
+iconUrl:
+"https://cdn-icons-png.flaticon.com/512/744/744465.png",
+
+iconSize:[45,45],
+
+iconAnchor:[22,22]
+
+});
+
+carMarker=L.marker(
+smoothPoints[0],
+{icon:carIcon}
+).addTo(map);
+
+let step=0;
+let cityIndex=0;
+
+speak(
+`Navigation started from
+${activePath[0]}
+to
+${activePath[activePath.length-1]}`
+);
+
+moveInterval=setInterval(()=>{
+
+if(step >= smoothPoints.length){
+
+clearInterval(moveInterval);
+
+const finalCity =
+activePath[activePath.length-1];
+
+speak(
+`You reached your final destination.
+Welcome to ${finalCity}`
+);
+
+document.getElementById("voiceCaption")
+.innerHTML=
+"🏁 YOU REACHED YOUR FINAL DESTINATION";
+
+L.popup()
+.setLatLng(
+smoothPoints[smoothPoints.length-1]
+)
+.setContent(
+`<b>🏁 Welcome to ${finalCity}</b>`
+)
+.openOn(map);
+
+return;
+
+}
+
+carMarker.setLatLng(
+smoothPoints[step]
+);
+
+map.panTo(
+smoothPoints[step],
+{
+animate:true,
+duration:.5
+}
+);
+
+if(
+step % 40 === 0 &&
+cityIndex < activePath.length
+){
+
+let city =
+activePath[cityIndex];
+
+speak(`Now entering ${city}`);
+
+cityIndex++;
+
+}
+
+step++;
+
+},120);
+
+const total =
+getRealDistance(activePath);
+
+const vehicle =
+currentRate===0.5
+?"Car"
+:(currentRate===0.3?"Bus":"Bike");
+
+const est =
+estimate(total,vehicle);
+
+document.getElementById("mapInfo")
+.innerHTML=`
+
+<strong>
+🛣️ ${activePath[0]}
+→
+${activePath[activePath.length-1]}
+</strong><br><br>
+
+📏 ${total} km<br>
+
+⏱️ ${est.time}<br>
+
+💰 ${est.cost}<br><br>
+
+🚘 LIVE AI NAVIGATION ACTIVE
+
+`;
+
+}
+
+function goBack(){
+
+if(moveInterval)
+clearInterval(moveInterval);
+
+if(map)
+map.remove();
+
+document.getElementById("mapPage")
+.style.display="none";
+
+document.getElementById("home")
+.style.display="flex";
+
+}
+
+function fillCities(){
+
+const start=
+document.getElementById("startCity");
+
+const end=
+document.getElementById("endCity");
+
+start.innerHTML="";
+end.innerHTML="";
+
+Object.keys(citiesDb)
+.sort()
+.forEach(c=>{
+
+start.add(new Option(c,c));
+
+end.add(new Option(c,c));
+
+});
+
+start.value="Islamabad";
+end.value="Swat";
+
+}
+
+document.querySelectorAll(".vehicle-item")
+.forEach(v=>{
+
+v.addEventListener("click",()=>{
+
+document.querySelectorAll(".vehicle-item")
+.forEach(x=>x.classList.remove("active"));
+
+v.classList.add("active");
+
+currentRate=
+parseFloat(v.dataset.rate);
+
+});
+
+});
+
+document.getElementById("findBtn")
+.addEventListener("click",()=>{
+
+const start=
+document.getElementById("startCity").value;
+
+const end=
+document.getElementById("endCity").value;
+
+if(start===end){
+
+alert("Select different cities");
+
+return;
+
+}
+
+const result=
+computeRoute(start,end);
+
+if(result){
+
+document.getElementById("openMapBtn")
+.style.display="block";
+
+}
+
+});
+
+document.getElementById("openMapBtn")
+.addEventListener("click",launchMap);
+
+fillCities();
+
+</script>
+
+</body>
+</html> 
